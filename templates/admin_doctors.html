@@ -1,0 +1,45 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Manage Doctors{% endblock %}
+{% block page_title %}Manage Doctors{% endblock %}
+
+{% block sidebar %}
+<li><a href="/admin/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/admin/doctors" class="active"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+<li><a href="/admin/patients"><i class="fa-solid fa-users"></i><span>Patients</span></a></li>
+<li><a href="/admin/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/admin/add-doctor"><i class="fa-solid fa-user-plus"></i><span>Add Doctor</span></a></li>
+<li><a href="/admin/change-password"><i class="fa-solid fa-key"></i><span>Change Password</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-user-doctor"></i> All Doctors</h3>
+        <a href="/admin/add-doctor" class="btn-sm">+ Add Doctor</a>
+    </div>
+    {% if doctors %}
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Speciality</th><th>Phone</th><th>Available</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for d in doctors %}
+        <tr>
+            <td><strong>{{ d['name']|dr }}</strong></td>
+            <td>{{ d['email'] }}</td>
+            <td><span class="badge badge-confirmed">{{ d['speciality'] }}</span></td>
+            <td>{{ d['phone'] or '—' }}</td>
+            <td>{{ d['available'] }}</td>
+            <td>
+                <a href="/admin/delete-doctor/{{ d['id'] }}" class="btn-danger-sm"
+                   onclick="return confirm('Delete {{ d['name']|dr }}?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-user-doctor"></i><p>No doctors added yet.</p>
+        <a href="/admin/add-doctor" class="btn-sm">Add First Doctor</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

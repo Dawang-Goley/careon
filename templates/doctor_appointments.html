@@ -1,0 +1,52 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Appointments{% endblock %}
+{% block page_title %}Manage Appointments{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments" class="active"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+<li><a href="/doctor/patients"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-calendar-check"></i> All Appointments</h3>
+    </div>
+    {% if appointments %}
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Phone</th><th>Date</th><th>Time</th><th>Reason</th><th>Status</th><th>Update</th><th>Record</th></tr></thead>
+        <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td><strong>{{ a['pname'] }}</strong></td>
+            <td>{{ a['pphone'] or '—' }}</td>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['time_slot'] }}</td>
+            <td>{{ a['reason'] or '—' }}</td>
+            <td><span class="badge badge-{{ a['status']|lower }}">{{ a['status'] }}</span></td>
+            <td>
+                <form method="POST" action="/doctor/update-status/{{ a['id'] }}" style="display:flex;gap:4px;flex-wrap:wrap;">
+                    <select name="status" class="form-control-sm">
+                        <option {% if a['status']=='Pending' %}selected{% endif %}>Pending</option>
+                        <option {% if a['status']=='Confirmed' %}selected{% endif %}>Confirmed</option>
+                        <option {% if a['status']=='Completed' %}selected{% endif %}>Completed</option>
+                        <option {% if a['status']=='Cancelled' %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <input type="text" name="notes" class="form-control-sm" placeholder="Notes" value="{{ a['notes'] or '' }}">
+                    <button type="submit" class="btn-sm">Save</button>
+                </form>
+            </td>
+            <td>
+                <a href="/doctor/add-record/{{ a['patient_id'] }}" class="btn-sm">+ Record</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>No appointments yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

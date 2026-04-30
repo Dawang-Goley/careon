@@ -1,0 +1,127 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block sidebar %}
+<li><a href="/admin/dashboard" class="active"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/admin/doctors"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+<li><a href="/admin/patients"><i class="fa-solid fa-users"></i><span>Patients</span></a></li>
+<li><a href="/admin/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/admin/emergency"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+<li><a href="/admin/add-doctor"><i class="fa-solid fa-user-plus"></i><span>Add Doctor</span></a></li>
+<li><a href="/admin/change-password"><i class="fa-solid fa-key"></i><span>Change Password</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h2>Admin Control Panel 🔐</h2>
+        <p>Complete overview of Careon operations.</p>
+    </div>
+</div>
+
+{% if active_emergency > 0 %}
+<div style="background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:14px;padding:16px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+  <div style="display:flex;align-items:center;gap:14px;">
+    <i class="fa-solid fa-triangle-exclamation" style="font-size:28px;animation:pulse 1.2s infinite;"></i>
+    <div>
+      <strong style="font-size:15px;">{{ active_emergency }} Active Emergency Case{% if active_emergency!=1 %}s{% endif %}!</strong>
+      <p style="margin:2px 0 0;font-size:13px;opacity:.9;">Critical patients are waiting — review and assign doctors immediately.</p>
+    </div>
+  </div>
+  <a href="/admin/emergency" style="background:#fff;color:#c0392b;border-radius:8px;padding:9px 20px;font-weight:700;font-size:13px;text-decoration:none;">View Emergency &rarr;</a>
+</div>
+<style>@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}</style>
+{% endif %}
+
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <i class="fa-solid fa-users"></i>
+        <div><h3>{{ total_patients }}</h3><p>Total Patients</p></div>
+    </div>
+    <div class="stat-card green">
+        <i class="fa-solid fa-user-doctor"></i>
+        <div><h3>{{ total_doctors }}</h3><p>Total Doctors</p></div>
+    </div>
+    <div class="stat-card teal">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div><h3>{{ total_appts }}</h3><p>Total Appointments</p></div>
+    </div>
+    <div class="stat-card orange">
+        <i class="fa-solid fa-clock"></i>
+        <div><h3>{{ pending_appts }}</h3><p>Pending Appointments</p></div>
+    </div>
+    <div class="stat-card" style="background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div><h3>{{ active_emergency }}</h3><p>Active Emergencies</p></div>
+    </div>
+</div>
+
+{% if recent_emergency %}
+<div class="section-card" style="border-left:4px solid #e74c3c;">
+    <div class="section-card-header">
+        <h3 style="color:#c0392b;"><i class="fa-solid fa-triangle-exclamation"></i> Active Emergency Cases</h3>
+        <a href="/admin/emergency" class="btn-sm" style="background:#e74c3c;color:#fff;">Manage All</a>
+    </div>
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Phone</th><th>Address</th><th>Symptoms</th><th>Severity</th><th>Reported</th><th>Assigned To</th></tr></thead>
+        <tbody>
+        {% for e in recent_emergency %}
+        <tr>
+            <td><strong style="color:#c0392b;">{{ e['patient_name'] }}</strong></td>
+            <td>{{ e['patient_phone'] or '—' }}</td>
+            <td>{{ e['patient_address'] or '—' }}</td>
+            <td style="max-width:160px;white-space:normal;">{{ e['symptoms'][:60] }}{% if e['symptoms']|length > 60 %}…{% endif %}</td>
+            <td><span class="badge" style="background:#c0392b;color:#fff;border-radius:12px;padding:3px 10px;font-size:11px;">{{ e['severity'] }}</span></td>
+            <td>{{ e['created_at'] }}</td>
+            <td>{{ e['dname'] or '⚠️ Unassigned' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-clock-rotate-left"></i> Recent Appointments</h3>
+        <a href="/admin/appointments" class="btn-sm">View All</a>
+    </div>
+    {% if recent_appts %}
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in recent_appts %}
+        <tr>
+            <td>{{ a['pname'] }}</td>
+            <td>{{ a['dname']|dr }}</td>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['time_slot'] }}</td>
+            <td><span class="badge badge-{{ a['status']|lower }}">{{ a['status'] }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No appointments yet.</p></div>
+    {% endif %}
+</div>
+
+<div class="quick-actions">
+    <a href="/admin/add-doctor" class="qa-card">
+        <i class="fa-solid fa-user-plus"></i><span>Add Doctor</span>
+    </a>
+    <a href="/admin/doctors" class="qa-card">
+        <i class="fa-solid fa-user-doctor"></i><span>Manage Doctors</span>
+    </a>
+    <a href="/admin/patients" class="qa-card">
+        <i class="fa-solid fa-users"></i><span>View Patients</span>
+    </a>
+    <a href="/admin/appointments" class="qa-card">
+        <i class="fa-solid fa-calendar-check"></i><span>All Appointments</span>
+    </a>
+    <a href="/admin/emergency" class="qa-card" style="border:2px solid #e74c3c;">
+        <i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c;"></i><span style="color:#e74c3c;">Emergency</span>
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/patients"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+<li><a href="/doctor/emergency"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+<li><a href="/doctor/profile" class="active"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+{% endblock %}
+
+{% block content %}
+<style>
+.dp-page { max-width: 660px; margin: 0 auto; padding: 10px 0 48px; }
+.dp-card { background:#fff; border-radius:24px; box-shadow:0 6px 36px rgba(15,40,86,0.10); overflow:hidden; }
+
+.dp-hero {
+  background: linear-gradient(135deg, #0f2856 0%, #1a4fa3 55%, #0ea5e9 100%);
+  padding: 32px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.dp-hero::before { content:''; position:absolute; top:-50px; right:-50px; width:260px; height:260px; border-radius:50%; background:rgba(255,255,255,0.07); }
+.dp-hero::after  { content:''; position:absolute; bottom:-60px; left:20px; width:160px; height:160px; border-radius:50%; background:rgba(255,255,255,0.05); }
+.dp-hero-text { position:relative; z-index:2; }
+.dp-hero-text h2 { color:#fff; font-size:22px; font-weight:800; margin:0 0 4px; }
+.dp-hero-text p  { color:rgba(255,255,255,0.72); font-size:13px; margin:0; }
+
+.dp-photo-section {
+  display:flex; flex-direction:column; align-items:center;
+  padding: 28px 32px 22px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.dp-photo-ring {
+  width:116px; height:116px; border-radius:50%;
+  background: linear-gradient(135deg,#0ea5e9,#2563eb,#7c3aed);
+  padding:4px; box-shadow:0 8px 28px rgba(37,99,235,0.28);
+  position:relative; flex-shrink:0;
+}
+.dp-photo-inner {
+  width:100%; height:100%; border-radius:50%;
+  background:#fff; border:3px solid #fff; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.dp-photo-inner img { width:100%; height:100%; object-fit:cover; object-position:top center; display:block; }
+.dp-initials {
+  font-size:40px; font-weight:800;
+  background:linear-gradient(135deg,#1e40af,#0ea5e9);
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+}
+.dp-cam-btn {
+  position:absolute; bottom:4px; right:4px;
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,#f97316,#f59e0b);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; border:2.5px solid #fff;
+  box-shadow:0 3px 12px rgba(249,115,22,0.42);
+  transition:transform 0.18s, box-shadow 0.18s; z-index:3;
+}
+.dp-cam-btn:hover { transform:scale(1.14); box-shadow:0 5px 18px rgba(249,115,22,0.55); }
+.dp-cam-btn i { font-size:13px; color:#fff; pointer-events:none; }
+
+.dp-photo-name { font-size:19px; font-weight:800; color:#0f172a; margin:14px 0 4px; }
+.dp-photo-spec {
+  display:inline-block; background:linear-gradient(135deg,#dbeafe,#eff6ff);
+  color:#2563eb; font-size:12px; font-weight:700;
+  padding:4px 14px; border-radius:50px; border:1px solid #bfdbfe;
+}
+.dp-cam-hint { font-size:11px; color:#94a3b8; margin-top:8px; text-align:center; }
+#dp-file-chosen { font-size:12px; color:#f97316; font-weight:600; margin-top:4px; display:none; }
+.dp-remove-btn {
+  background: none;
+  border: 1.5px solid #fca5a5;
+  color: #ef4444;
+  border-radius: 50px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.18s, border-color 0.18s;
+  font-family: inherit;
+}
+.dp-remove-btn:hover { background: #fef2f2; border-color: #ef4444; }
+
+.dp-form-body { padding:24px 32px 32px; }
+.dp-section-label { font-size:10px; font-weight:800; color:#94a3b8; text-transform:uppercase; letter-spacing:1.6px; margin:22px 0 12px; }
+.dp-section-label:first-child { margin-top:0; }
+.dp-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.dp-group { display:flex; flex-direction:column; gap:5px; }
+.dp-group label { font-size:12px; font-weight:700; color:#475569; }
+.dp-group input, .dp-group select {
+  border:1.5px solid #e2e8f0; border-radius:10px; padding:10px 14px;
+  font-size:14px; color:#0f172a; background:#f8fafc; outline:none;
+  font-family:inherit; transition:border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+.dp-group input:focus, .dp-group select:focus {
+  border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,0.12); background:#fff;
+}
+.dp-group input:disabled { opacity:0.5; cursor:not-allowed; background:#f1f5f9; }
+.dp-full { grid-column:1/-1; }
+.dp-time-row { display:flex; gap:10px; align-items:center; }
+.dp-time-row input { flex:1; }
+.dp-time-sep { color:#94a3b8; font-size:13px; font-weight:600; white-space:nowrap; padding-top:18px; }
+.dp-save-btn {
+  width:100%; margin-top:26px; padding:14px;
+  background:linear-gradient(135deg,#0f2856,#1e40af,#0ea5e9);
+  color:#fff; border:none; border-radius:12px;
+  font-size:15px; font-weight:700; cursor:pointer;
+  letter-spacing:0.3px; box-shadow:0 6px 24px rgba(30,64,175,0.32);
+  transition:transform 0.18s, box-shadow 0.18s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.dp-save-btn:hover { transform:translateY(-2px); box-shadow:0 10px 32px rgba(30,64,175,0.42); }
+.dp-alert-success {
+  background:#f0fdf4; border:1.5px solid #86efac; color:#15803d;
+  border-radius:10px; padding:12px 16px; font-size:13px; font-weight:600;
+  margin-bottom:20px; display:flex; align-items:center; gap:8px;
+}
+</style>
+
+<div class="dp-page">
+  <form method="POST" enctype="multipart/form-data">
+    <div class="dp-card">
+
+      <div class="dp-hero">
+        <div class="dp-hero-text">
+          <h2>{{ doc['name'] | dr }}</h2>
+          <p>{{ doc['speciality'] }} &nbsp;·&nbsp; Update your profile &amp; photo below</p>
+        </div>
+      </div>
+
+      <div class="dp-photo-section">
+        <div class="dp-photo-ring" id="dpRing">
+          <div class="dp-photo-inner">
+            {% if doc['photo'] %}
+              <img src="{{ url_for('static', filename='images/doctors/' + doc['photo']) }}" alt="{{ doc['name'] }}" id="dpPreviewImg">
+            {% else %}
+              <span class="dp-initials" id="dpInitials">{{ (doc['name'] or 'D')[0].upper() }}</span>
+            {% endif %}
+          </div>
+          <label for="dp_photo_input" class="dp-cam-btn" title="Upload profile photo">
+            <i class="fa-solid fa-camera"></i>
+          </label>
+        </div>
+        <input type="file" name="photo" id="dp_photo_input" accept=".jpg,.jpeg,.png,.webp" style="display:none">
+        <p class="dp-photo-name">{{ doc['name'] | dr }}</p>
+        <span class="dp-photo-spec">{{ doc['speciality'] }}</span>
+        <p class="dp-cam-hint">Tap the <strong style="color:#f97316;">orange camera</strong> icon above to upload your photo — it will appear on the home page</p>
+        <p id="dp-file-chosen"></p>
+        {% if doc['photo'] %}
+        <form method="POST" action="/doctor/remove-photo" style="margin-top:6px;">
+          <button type="submit" class="dp-remove-btn" onclick="return confirm('Remove your profile photo?')">
+            <i class="fa-solid fa-trash"></i> Remove Photo
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
+      <div class="dp-form-body">
+        {% if success %}
+        <div class="dp-alert-success"><i class="fa-solid fa-circle-check"></i> {{ success }}</div>
+        {% endif %}
+
+        <p class="dp-section-label">Personal Info</p>
+        <div class="dp-grid">
+          <div class="dp-group">
+            <label>Full Name</label>
+            <input type="text" name="name" value="{{ doc['name'] }}" required>
+          </div>
+          <div class="dp-group">
+            <label>Phone</label>
+            <input type="text" name="phone" value="{{ doc['phone'] or '' }}" placeholder="+91 XXXXX XXXXX">
+          </div>
+          <div class="dp-group dp-full">
+            <label>Email (read-only)</label>
+            <input type="email" value="{{ doc['email'] }}" disabled>
+          </div>
+          <div class="dp-group dp-full">
+            <label>Speciality (read-only)</label>
+            <input type="text" value="{{ doc['speciality'] }}" disabled>
+          </div>
+        </div>
+
+        <p class="dp-section-label">Availability</p>
+        <div class="dp-grid">
+          <div class="dp-group dp-full">
+            <label>Available Days</label>
+            <input type="text" name="available" value="{{ doc['available'] or 'Mon-Sat' }}" placeholder="e.g. Mon-Sat">
+          </div>
+          <div class="dp-group dp-full">
+            <label>Duty Hours</label>
+            <div class="dp-time-row">
+              <input type="time" name="time_start" value="{{ doc['time_start'] or '09:00' }}">
+              <span class="dp-time-sep">to</span>
+              <input type="time" name="time_end" value="{{ doc['time_end'] or '17:00' }}">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="dp-save-btn">
+          <i class="fa-solid fa-floppy-disk"></i> Save Changes
+        </button>
+      </div>
+
+    </div>
+  </form>
+</div>
+
+<script>
+document.getElementById('dp_photo_input').addEventListener('change', function () {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    const inner = document.querySelector('.dp-photo-inner');
+    const initials = document.getElementById('dpInitials');
+    if (initials) initials.remove();
+    let img = document.getElementById('dpPreviewImg');
+    if (!img) {
+      img = document.createElement('img');
+      img.id = 'dpPreviewImg';
+      img.alt = 'Preview';
+      inner.appendChild(img);
+    }
+    img.src = e.target.result;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;object-position:top center;display:block;';
+  };
+  reader.readAsDataURL(file);
+  const hint = document.getElementById('dp-file-chosen');
+  hint.textContent = '📎 ' + file.name + ' — save to apply';
+  hint.style.display = 'block';
+});
+</script>
+{% endblock %}

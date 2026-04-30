@@ -1,0 +1,141 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Emergency Cases{% endblock %}
+{% block page_title %}🚨 Emergency Cases{% endblock %}
+
+{% block sidebar %}
+<li><a href="/admin/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/admin/doctors"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+<li><a href="/admin/patients"><i class="fa-solid fa-users"></i><span>Patients</span></a></li>
+<li><a href="/admin/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/admin/emergency" class="active"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+<li><a href="/admin/add-doctor"><i class="fa-solid fa-user-plus"></i><span>Add Doctor</span></a></li>
+<li><a href="/admin/change-password"><i class="fa-solid fa-key"></i><span>Change Password</span></a></li>
+{% endblock %}
+
+{% block content %}
+<style>
+.emrg-banner{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:14px;padding:20px 28px;margin-bottom:24px;display:flex;align-items:center;gap:18px;}
+.emrg-banner i{font-size:36px;opacity:.85;}
+.emrg-banner h2{margin:0 0 4px;font-size:20px;}
+.emrg-banner p{margin:0;opacity:.85;font-size:13px;}
+.emrg-pulse{animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+.case-card{background:#fff;border-radius:14px;box-shadow:0 2px 16px rgba(0,0,0,.07);margin-bottom:18px;overflow:hidden;border-left:5px solid #e74c3c;}
+.case-card-header{background:#fdf3f2;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.case-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.case-name{font-weight:700;font-size:15px;color:#c0392b;}
+.case-phone{font-size:13px;color:#666;}
+.case-time{font-size:12px;color:#999;}
+.severity-badge{background:#c0392b;color:#fff;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:600;}
+.case-body{padding:18px 20px;}
+.case-symptoms{background:#fdf3f2;border-radius:8px;padding:12px 16px;font-size:14px;color:#333;margin-bottom:16px;border-left:3px solid #e74c3c;}
+.case-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.assign-form,.resolve-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.assign-form select,.resolve-form input{border:1px solid #ddd;border-radius:8px;padding:7px 12px;font-size:13px;}
+.btn-assign{background:#2980b9;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-resolve{background:#27ae60;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;}
+.btn-assign:hover{background:#1a6fa0;}
+.btn-resolve:hover{background:#1e8449;}
+.assigned-doc{background:#eaf4fe;border-radius:8px;padding:6px 12px;font-size:13px;color:#2980b9;font-weight:500;}
+.section-title{font-size:16px;font-weight:700;margin:28px 0 14px;display:flex;align-items:center;gap:10px;}
+.empty-emrg{background:#fff;border-radius:14px;padding:40px;text-align:center;color:#aaa;}
+.resolved-table{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.resolved-table table{width:100%;border-collapse:collapse;}
+.resolved-table th{background:#f7f7f7;padding:11px 16px;text-align:left;font-size:13px;color:#888;font-weight:600;}
+.resolved-table td{padding:11px 16px;font-size:13px;border-top:1px solid #f0f0f0;}
+</style>
+
+<div class="emrg-banner">
+  <i class="fa-solid fa-triangle-exclamation emrg-pulse"></i>
+  <div>
+    <h2>Emergency Control Panel</h2>
+    <p>Real-time critical cases from the chatbot. Patients in emergency are prioritised above all others.</p>
+  </div>
+</div>
+
+<!-- ACTIVE EMERGENCIES -->
+<div class="section-title" style="color:#c0392b;">
+  <i class="fa-solid fa-circle-dot emrg-pulse" style="color:#e74c3c;"></i>
+  Active Emergencies ({{ active_cases|length }})
+</div>
+
+{% if active_cases %}
+  {% for c in active_cases %}
+  <div class="case-card">
+    <div class="case-card-header">
+      <div class="case-meta">
+        <span class="case-name"><i class="fa-solid fa-user-injured"></i> {{ c['patient_name'] }}</span>
+        {% if c['patient_age'] or c['patient_gender'] %}
+        <span class="case-phone"><i class="fa-solid fa-person"></i>
+          {% if c['patient_age'] %}{{ c['patient_age'] }} yrs{% endif %}
+          {% if c['patient_age'] and c['patient_gender'] %} · {% endif %}
+          {% if c['patient_gender'] %}{{ c['patient_gender'] }}{% endif %}
+        </span>
+        {% endif %}
+        {% if c['patient_phone'] %}<span class="case-phone"><i class="fa-solid fa-phone"></i> {{ c['patient_phone'] }}</span>{% endif %}
+        {% if c['patient_address'] %}<span class="case-phone"><i class="fa-solid fa-location-dot"></i> {{ c['patient_address'] }}</span>{% endif %}
+        <span class="case-time"><i class="fa-regular fa-clock"></i> {{ c['created_at'] }}</span>
+        {% if c['dname'] %}<span class="assigned-doc"><i class="fa-solid fa-user-doctor"></i> {{ c['dname'] }}</span>{% endif %}
+      </div>
+      <span class="severity-badge">🚨 {{ c['severity'] }}</span>
+    </div>
+    <div class="case-body">
+      <div class="case-symptoms"><strong>Symptoms:</strong> {{ c['symptoms'] }}</div>
+      <div class="case-actions">
+        <!-- Assign Doctor -->
+        <form method="POST" action="/admin/emergency/assign/{{ c['id'] }}" class="assign-form">
+          <select name="doctor_id" required>
+            <option value="">Assign Doctor…</option>
+            {% for d in doctors %}
+            <option value="{{ d['id'] }}" {% if c['assigned_doctor_id']==d['id'] %}selected{% endif %}>{{ d['name'] }} ({{ d['speciality'] }})</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn-assign"><i class="fa-solid fa-stethoscope"></i> Assign</button>
+        </form>
+        <!-- Resolve -->
+        <form method="POST" action="/admin/emergency/resolve/{{ c['id'] }}" class="resolve-form">
+          <input type="hidden" name="doctor_id" value="{{ c['assigned_doctor_id'] or '' }}">
+          <input type="text" name="notes" placeholder="Resolution notes…">
+          <button type="submit" class="btn-resolve" onclick="return confirm('Mark as resolved?')"><i class="fa-solid fa-check"></i> Resolve</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="empty-emrg">
+    <i class="fa-solid fa-shield-halved" style="font-size:40px;color:#27ae60;margin-bottom:14px;display:block;"></i>
+    <strong>No active emergencies</strong><br>
+    <span>All clear — the chatbot will alert you when a critical case is submitted.</span>
+  </div>
+{% endif %}
+
+<!-- RESOLVED EMERGENCIES -->
+<div class="section-title" style="color:#27ae60;">
+  <i class="fa-solid fa-check-circle" style="color:#27ae60;"></i>
+  Recently Resolved ({{ resolved_cases|length }})
+</div>
+<div class="resolved-table">
+  {% if resolved_cases %}
+  <table>
+    <thead><tr><th>Patient</th><th>Phone</th><th>Address</th><th>Symptoms</th><th>Severity</th><th>Doctor</th><th>Resolved At</th><th>Notes</th></tr></thead>
+    <tbody>
+    {% for c in resolved_cases %}
+    <tr>
+      <td><strong>{{ c['patient_name'] }}</strong></td>
+      <td>{{ c['patient_phone'] or '—' }}</td>
+      <td>{{ c['patient_address'] or '—' }}</td>
+      <td style="max-width:180px;white-space:normal;">{{ c['symptoms'][:80] }}{% if c['symptoms']|length > 80 %}…{% endif %}</td>
+      <td>{{ c['severity'] }}</td>
+      <td>{{ c['dname'] or '—' }}</td>
+      <td>{{ c['resolved_at'] or '—' }}</td>
+      <td>{{ c['notes'] or '—' }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-emrg"><p>No resolved cases yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

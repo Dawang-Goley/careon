@@ -1,0 +1,95 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Patient Dashboard{% endblock %}
+{% block page_title %}Patient Dashboard{% endblock %}
+
+{% block sidebar %}
+<li><a href="/patient/dashboard" class="active"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/patient/book"><i class="fa-solid fa-calendar-plus"></i><span>Book Appointment</span></a></li>
+<li><a href="/patient/appointments"><i class="fa-solid fa-calendar-check"></i><span>My Appointments</span></a></li>
+<li><a href="/patient/medical"><i class="fa-solid fa-notes-medical"></i><span>Medical Records</span></a></li>
+<li><a href="/patient/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    <div>
+        <h2>Welcome back, {{ profile['name'] or 'Patient' }}! 👋</h2>
+        <p>Here's your health summary at a glance.</p>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div>
+            <h3>{{ total_appts }}</h3>
+            <p>Total Appointments</p>
+        </div>
+    </div>
+    <div class="stat-card green">
+        <i class="fa-solid fa-notes-medical"></i>
+        <div>
+            <h3>{{ total_records }}</h3>
+            <p>Medical Records</p>
+        </div>
+    </div>
+    <div class="stat-card teal">
+        <i class="fa-solid fa-calendar-day"></i>
+        <div>
+            <h3>{{ upcoming|length }}</h3>
+            <p>Upcoming Appointments</p>
+        </div>
+    </div>
+</div>
+
+<!-- Upcoming Appointments -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-clock"></i> Upcoming Appointments</h3>
+        <a href="/patient/book" class="btn-sm">+ Book New</a>
+    </div>
+    {% if upcoming %}
+    <table class="data-table">
+        <thead><tr><th>Doctor</th><th>Speciality</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+        <tr>
+            <td><strong>{{ a['dname']|dr }}</strong></td>
+            <td>{{ a['speciality'] }}</td>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['time_slot'] }}</td>
+            <td><span class="badge badge-{{ a['status']|lower }}">{{ a['status'] }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-calendar-xmark"></i>
+        <p>No upcoming appointments.</p>
+        <a href="/patient/book" class="btn-sm">Book Now</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+    <a href="/patient/book" class="qa-card">
+        <i class="fa-solid fa-calendar-plus"></i>
+        <span>Book Appointment</span>
+    </a>
+    <a href="/patient/appointments" class="qa-card">
+        <i class="fa-solid fa-list-check"></i>
+        <span>View History</span>
+    </a>
+    <a href="/patient/medical" class="qa-card">
+        <i class="fa-solid fa-file-medical"></i>
+        <span>Medical Records</span>
+    </a>
+    <a href="/patient/profile" class="qa-card">
+        <i class="fa-solid fa-user-pen"></i>
+        <span>Edit Profile</span>
+    </a>
+</div>
+{% endblock %}

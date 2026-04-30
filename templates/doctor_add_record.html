@@ -1,0 +1,49 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Add Medical Record{% endblock %}
+{% block page_title %}Add Medical Record{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+<li><a href="/doctor/patients"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+    <div class="form-card">
+        <h3><i class="fa-solid fa-file-medical"></i> Add Medical Record</h3>
+        <p class="form-subtext">Patient: <strong>{{ patient['name'] }}</strong> ({{ patient['email'] }})</p>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Visit Date</label>
+                <input type="date" name="visit_date" class="form-control" required
+                       value="{{ ''|default('') }}" id="visit-date">
+            </div>
+            <div class="form-group">
+                <label>Diagnosis <span class="required">*</span></label>
+                <textarea name="diagnosis" class="form-control" rows="3"
+                          placeholder="Enter diagnosis details..." required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Prescription</label>
+                <textarea name="prescription" class="form-control" rows="3"
+                          placeholder="Medications, dosage, instructions..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Additional Notes</label>
+                <textarea name="notes" class="form-control" rows="2"
+                          placeholder="Follow-up instructions, lifestyle advice..."></textarea>
+            </div>
+            <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn-auth" style="flex:1">Save Record</button>
+                <a href="/doctor/appointments" class="btn-outline" style="flex:1;text-align:center;padding:12px;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+document.getElementById('visit-date').value = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

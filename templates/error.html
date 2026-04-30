@@ -1,0 +1,11 @@
+{% extends "auth_base.html" %}
+{% block content %}
+<div class="auth-card" style="text-align:center;">
+  <div style="font-size:64px;margin-bottom:16px;">⚠️</div>
+  <h2>Oops!</h2>
+  <p style="color:var(--tx-s);margin:12px 0 24px;font-size:15px;">{{ msg }}</p>
+  <a href="/" class="btn-auth" style="display:inline-flex;width:auto;padding:12px 36px;">
+    <i class="fa-solid fa-house"></i>&nbsp; Go Home
+  </a>
+</div>
+{% endblock %}

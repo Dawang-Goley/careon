@@ -1,0 +1,319 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Emergency Queue{% endblock %}
+{% block page_title %}🚨 Emergency Queue{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/patients"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+<li><a href="/doctor/emergency" class="active"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+{% endblock %}
+
+{% block content %}
+<style>
+/* ── Page Animations ─────────────────────────────────────── */
+@keyframes pulseRed   { 0%,100%{opacity:1;} 50%{opacity:.45;} }
+@keyframes slideInUp  { from{opacity:0;transform:translateY(18px);} to{opacity:1;transform:translateY(0);} }
+@keyframes shimmer    { 0%{background-position:-400px 0;} 100%{background-position:400px 0;} }
+
+/* ── Banner ──────────────────────────────────────────────── */
+.eq-banner {
+  background: linear-gradient(135deg, #b71c1c, #e53935, #ef5350);
+  border-radius: 16px;
+  padding: 22px 28px;
+  margin-bottom: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  box-shadow: 0 8px 28px rgba(183,28,28,.35);
+  color: #fff;
+}
+.eq-banner-left  { display:flex; align-items:center; gap:18px; }
+.eq-banner-icon  { font-size:42px; animation: pulseRed 1.3s infinite; filter:drop-shadow(0 0 8px rgba(255,255,255,.4)); }
+.eq-banner h2    { margin:0 0 4px; font-size:20px; font-weight:800; }
+.eq-banner p     { margin:0; font-size:13px; opacity:.88; }
+.eq-count-chip   { background:rgba(255,255,255,.18); border:2px solid rgba(255,255,255,.35); border-radius:10px; padding:10px 20px; text-align:center; white-space:nowrap; }
+.eq-count-chip span { display:block; font-size:30px; font-weight:800; line-height:1; }
+.eq-count-chip small { font-size:12px; opacity:.85; }
+
+/* ── Empty State ─────────────────────────────────────────── */
+.eq-empty {
+  background: #fff;
+  border-radius: 16px;
+  padding: 64px 40px;
+  text-align: center;
+  box-shadow: 0 2px 14px rgba(0,0,0,.06);
+}
+.eq-empty-icon  { font-size:60px; color:#27ae60; margin-bottom:18px; animation: pulseRed 2.5s infinite; }
+.eq-empty h3    { font-size:18px; color:#333; margin:0 0 8px; }
+.eq-empty p     { color:#999; font-size:14px; margin:0; }
+
+/* ── Case Card ───────────────────────────────────────────── */
+.eq-card {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 3px 18px rgba(0,0,0,.08);
+  margin-bottom: 20px;
+  overflow: hidden;
+  animation: slideInUp .35s ease both;
+  border-left: 6px solid #e53935;
+  position: relative;
+}
+.eq-card.severity-severe   { border-left-color: #f57c00; }
+.eq-card.severity-moderate { border-left-color: #f9a825; }
+
+/* ── Severity badge strip across top ─────────────────────── */
+.eq-card-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.eq-card-topbar.critical { background: #fff1f0; }
+.eq-card-topbar.severe   { background: #fff8f0; }
+.eq-card-topbar.moderate { background: #fffef0; }
+
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .3px;
+}
+.sev-badge.critical { background:#fde8e8; color:#b71c1c; }
+.sev-badge.severe   { background:#fde8cc; color:#bf360c; }
+.sev-badge.moderate { background:#fff9c4; color:#f57f17; }
+.sev-dot { width:8px; height:8px; border-radius:50%; animation:pulseRed 1.2s infinite; }
+.sev-dot.critical { background:#e53935; box-shadow:0 0 6px #e53935; }
+.sev-dot.severe   { background:#f57c00; box-shadow:0 0 6px #f57c00; animation-duration:1.8s; }
+.sev-dot.moderate { background:#f9a825; box-shadow:0 0 6px #f9a825; animation-duration:2.4s; }
+
+.eq-time-label { font-size:12px; color:#aaa; display:flex; align-items:center; gap:5px; }
+.eq-assigned-me { background:#e8f5e9; color:#2e7d32; border-radius:8px; padding:4px 12px; font-size:12px; font-weight:600; }
+
+/* ── Card Body ───────────────────────────────────────────── */
+.eq-card-body { padding: 18px 22px 20px; }
+
+.eq-patient-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.eq-avatar {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg,#fde8e8,#ffc1c1);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  border: 2px solid #f28b82;
+}
+.eq-patient-name  { font-size:17px; font-weight:700; color:#1a1a1a; margin:0 0 6px; }
+.eq-meta-chips    { display:flex; gap:10px; flex-wrap:wrap; }
+.eq-meta-chip     { display:inline-flex; align-items:center; gap:6px; background:#f4f6f8; border-radius:8px; padding:5px 12px; font-size:13px; color:#444; }
+.eq-meta-chip i   { color:#888; font-size:12px; }
+.eq-meta-chip.phone  { background:#e8f5e9; color:#2e7d32; }
+.eq-meta-chip.phone i { color:#43a047; }
+.eq-meta-chip.addr   { background:#e3f2fd; color:#1565c0; }
+.eq-meta-chip.addr i { color:#1e88e5; }
+
+/* ── Symptoms box ────────────────────────────────────────── */
+.eq-symptoms {
+  background: linear-gradient(135deg, #fff8f8, #fff);
+  border: 1.5px solid #ffd6d6;
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: #333;
+  line-height: 1.55;
+}
+.eq-symptoms strong { color:#c62828; }
+
+/* ── Actions row ─────────────────────────────────────────── */
+.eq-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 14px;
+  margin-top: 4px;
+}
+.eq-attend-form { display:flex; gap:8px; align-items:center; flex:1; flex-wrap:wrap; }
+.eq-attend-form input {
+  flex: 1;
+  min-width: 180px;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 9px;
+  padding: 9px 14px;
+  font-size: 13px;
+  transition: border-color .2s;
+}
+.eq-attend-form input:focus { outline:none; border-color:#43a047; }
+.btn-attended {
+  background: linear-gradient(135deg,#2e7d32,#43a047);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: transform .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn-attended:hover { transform:translateY(-1px); box-shadow:0 4px 14px rgba(67,160,71,.40); }
+.btn-call {
+  background: #e3f2fd;
+  color: #1565c0;
+  border: none;
+  border-radius: 9px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-call:hover { background:#bbdefb; }
+
+/* ── Section header ─────────────────────────────────────── */
+.eq-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.eq-section-title { font-size:15px; font-weight:700; color:#555; display:flex; align-items:center; gap:8px; }
+</style>
+
+<!-- ── Banner ───────────────────────────────────────────────── -->
+<div class="eq-banner">
+  <div class="eq-banner-left">
+    <i class="fa-solid fa-truck-medical eq-banner-icon"></i>
+    <div>
+      <h2>Your Emergency Queue</h2>
+      <p>Cases are sorted by severity — Critical first. Treat these before scheduled appointments.</p>
+    </div>
+  </div>
+  <div class="eq-count-chip">
+    <span>{{ cases|length }}</span>
+    <small>Active Case{% if cases|length != 1 %}s{% endif %}</small>
+  </div>
+</div>
+
+{% if cases %}
+
+<div class="eq-section-header">
+  <span class="eq-section-title">
+    <i class="fa-solid fa-circle-dot" style="color:#e53935; animation:pulseRed 1.2s infinite;"></i>
+    Active Emergencies
+  </span>
+  <span style="font-size:13px;color:#aaa;"><i class="fa-solid fa-arrow-up"></i> Sorted: Critical → Severe → Moderate</span>
+</div>
+
+{% for c in cases %}
+{% set sev_lower = c['severity']|lower %}
+<div class="eq-card severity-{{ sev_lower }}" style="animation-delay:{{ loop.index0 * 0.08 }}s;">
+
+  <!-- Top bar -->
+  <div class="eq-card-topbar {{ sev_lower }}">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="sev-badge {{ sev_lower }}">
+        <span class="sev-dot {{ sev_lower }}"></span>
+        {% if sev_lower == 'critical' %}🔴{% elif sev_lower == 'severe' %}🟠{% else %}🟡{% endif %}
+        {{ c['severity'] }}
+      </span>
+      {% if c['assigned_doctor_id'] == my_doctor_id %}
+        <span class="eq-assigned-me"><i class="fa-solid fa-star"></i> Assigned to you</span>
+      {% elif c['assigned_doc_name'] %}
+        <span style="font-size:12px;color:#888;"><i class="fa-solid fa-user-doctor"></i> Assigned: {{ c['assigned_doc_name'] }}</span>
+      {% else %}
+        <span style="font-size:12px;color:#e53935;font-weight:600;"><i class="fa-solid fa-circle-exclamation"></i> Unassigned — needs immediate attention</span>
+      {% endif %}
+    </div>
+    <span class="eq-time-label">
+      <i class="fa-regular fa-clock"></i>
+      Reported {{ c['created_at'] }}
+    </span>
+  </div>
+
+  <!-- Body -->
+  <div class="eq-card-body">
+    <div class="eq-patient-row">
+      <div class="eq-avatar">🧑‍⚕️</div>
+      <div style="flex:1;">
+        <p class="eq-patient-name">{{ c['patient_name'] }}</p>
+        <div class="eq-meta-chips">
+          {% if c['patient_age'] or c['patient_gender'] %}
+          <span class="eq-meta-chip">
+            <i class="fa-solid fa-person"></i>
+            {% if c['patient_age'] %}{{ c['patient_age'] }} yrs{% endif %}
+            {% if c['patient_age'] and c['patient_gender'] %} · {% endif %}
+            {% if c['patient_gender'] %}{{ c['patient_gender'] }}{% endif %}
+          </span>
+          {% endif %}
+          {% if c['patient_phone'] %}
+          <span class="eq-meta-chip phone">
+            <i class="fa-solid fa-phone"></i> {{ c['patient_phone'] }}
+          </span>
+          {% endif %}
+          {% if c['patient_address'] %}
+          <span class="eq-meta-chip addr">
+            <i class="fa-solid fa-location-dot"></i> {{ c['patient_address'] }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="eq-symptoms">
+      <strong><i class="fa-solid fa-stethoscope"></i> Patient reports:</strong><br>
+      {{ c['symptoms'] }}
+    </div>
+
+    <div class="eq-actions">
+      {% if c['patient_phone'] %}
+      <a href="tel:{{ c['patient_phone'] }}" class="btn-call">
+        <i class="fa-solid fa-phone"></i> Call Patient
+      </a>
+      {% endif %}
+      <form method="POST" action="/doctor/emergency/attend/{{ c['id'] }}" class="eq-attend-form">
+        <input type="text" name="notes" placeholder="Add clinical notes (optional)…" />
+        <button type="submit" class="btn-attended"
+                onclick="return confirm('Mark this emergency as attended and remove from queue?')">
+          <i class="fa-solid fa-check-circle"></i> Mark Attended
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+{% endfor %}
+
+{% else %}
+<!-- ── Empty State ─────────────────────────────────────────── -->
+<div class="eq-empty">
+  <div class="eq-empty-icon"><i class="fa-solid fa-shield-halved"></i></div>
+  <h3>No active emergency cases</h3>
+  <p>You're all clear. Emergency cases submitted through the chatbot will appear here automatically.</p>
+</div>
+{% endif %}
+
+{% endblock %}

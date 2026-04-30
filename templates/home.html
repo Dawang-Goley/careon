@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+    <div class="hero-overlay">
+        <div class="hero-badge"><i class="fa-solid fa-circle-dot"></i>&nbsp; Now Accepting New Patients</div>
+        <h1>
+            <span class="white-word">Careon</span>
+            <span class="grad">Clinic</span>
+        </h1>
+        <p>Compassionate, reliable, and patient-centered healthcare — delivering excellence every day.</p>
+        <div class="hero-actions">
+            <a href="/patient/signup" class="btn-primary"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</a>
+            <a href="#about" class="btn-outline-hero">Learn More →</a>
+        </div>
+    </div>
+</section>
+
+<!-- LOGIN SECTION -->
+<section class="section alt-bg">
+    <h2 class="section-title">Portal Access</h2>
+    <div class="login-grid">
+        <div class="login-card">
+            <img src="{{ url_for('static', filename='images/patient.jpg') }}" alt="Patient">
+            <div class="login-card-box">
+                <h3>Patient Portal</h3>
+                <a href="/patient/login" class="login-btn">Login Now</a>
+            </div>
+        </div>
+        <div class="login-card">
+            <img src="{{ url_for('static', filename='images/doctor.jpg') }}" alt="Doctor">
+            <div class="login-card-box">
+                <h3>Doctor Portal</h3>
+                <a href="/doctor/login" class="login-btn">Login Now</a>
+            </div>
+        </div>
+        <div class="login-card">
+            <img src="{{ url_for('static', filename='images/admin.jpg') }}" alt="Admin">
+            <div class="login-card-box">
+                <h3>Admin Portal</h3>
+                <a href="/admin/login" class="login-btn">Login Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+    <h2>Our Key Features</h2>
+    <p class="subtitle">Take a look at some of our key features</p>
+    <div class="features-grid">
+        <div class="feature-item"><i class="fa-solid fa-heart-pulse"></i><h4>Cardiology</h4><p>Advanced heart care and diagnostics</p></div>
+        <div class="feature-item"><i class="fa-solid fa-bone"></i><h4>Orthopaedic</h4><p>Expert bone and joint treatments</p></div>
+        <div class="feature-item"><i class="fa-solid fa-brain"></i><h4>Neurology</h4><p>Specialized neurological care</p></div>
+        <div class="feature-item"><i class="fa-solid fa-pills"></i><h4>Pharma Pipeline</h4><p>Cutting-edge pharmaceutical services</p></div>
+        <div class="feature-item"><i class="fa-solid fa-user-doctor"></i><h4>Expert Team</h4><p>Highly qualified medical professionals</p></div>
+        <div class="feature-item"><i class="fa-solid fa-thumbs-up"></i><h4>Quality Care</h4><p>High standard treatments for all</p></div>
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="about animate">
+    <img src="{{ url_for('static', filename='images/about.jpg') }}" alt="About">
+    <div>
+        <h2>About Our Clinic</h2>
+        <p>Careon is committed to providing compassionate, reliable, and patient-centered healthcare services. With a focus on quality treatment and personalized care, the clinic aims to ensure the health, comfort, and well-being of every patient. By combining medical expertise with a caring approach, Careon strives to create a safe and welcoming environment for the community.</p>
+    </div>
+</section>
+
+<!-- OUR SPECIALISTS -->
+<section id="gallery" class="section alt-bg animate">
+    <h2 class="section-title">Our Specialists</h2>
+    <p class="subtitle">Meet our dedicated medical team</p>
+
+    <!-- Specialty Filter -->
+    <div class="spec-filters-wrap">
+      <div class="spec-filters" id="specFilters">
+        <!-- All button -->
+        <button class="spec-btn active" data-filter="all">All</button>
+
+        <!-- First 5 specialities -->
+        {% for sp in specialities[:5] %}
+        <button class="spec-btn" data-filter="{{ sp }}">{{ sp }}</button>
+        {% endfor %}
+
+        <!-- Next 4 specialities -->
+        {% if specialities|length > 5 %}
+          {% for sp in specialities[5:9] %}
+          <button class="spec-btn" data-filter="{{ sp }}">{{ sp }}</button>
+          {% endfor %}
+        {% endif %}
+
+        <!-- Others dropdown for the rest -->
+        {% if specialities|length > 9 %}
+        <div class="spec-others-wrap" id="specOthersWrap">
+          <button class="spec-others-btn" id="specOthersBtn" type="button">
+            Others <i class="fa-solid fa-chevron-down"></i>
+          </button>
+          <div class="spec-dropdown" id="specDropdown">
+            {% for sp in specialities[9:] %}
+            <button class="spec-dropdown-item" data-filter="{{ sp }}" type="button">{{ sp }}</button>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Doctor Cards -->
+    <div class="doctors-grid">
+        {% if doctors %}
+            {% for doc in doctors %}
+            <div class="doctor-card" data-speciality="{{ doc.speciality }}">
+                <div class="doctor-avatar">
+                    {% if doc.photo %}
+                    <img src="{{ url_for('static', filename='images/doctors/' + doc.photo) }}" alt="{{ doc.name }}" class="doctor-photo">
+                    {% else %}
+                    <div class="doc-avatar-animated" data-spec="{{ doc.speciality }}">
+                        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="doc-svg">
+                          <!-- Pulse ring -->
+                          <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2">
+                            <animate attributeName="r" values="80;95;80" dur="2.5s" repeatCount="indefinite"/>
+                            <animate attributeName="opacity" values="0.6;0.1;0.6" dur="2.5s" repeatCount="indefinite"/>
+                          </circle>
+                          <!-- Body -->
+                          <ellipse cx="100" cy="148" rx="46" ry="30" fill="rgba(255,255,255,0.25)"/>
+                          <!-- Coat -->
+                          <rect x="70" y="118" width="60" height="45" rx="10" fill="rgba(255,255,255,0.9)"/>
+                          <!-- Collar line -->
+                          <line x1="100" y1="118" x2="100" y2="148" stroke="#3b82f6" stroke-width="3"/>
+                          <!-- Head -->
+                          <circle cx="100" cy="100" r="32" fill="rgba(255,255,255,0.9)">
+                            <animate attributeName="cy" values="100;97;100" dur="3s" repeatCount="indefinite"/>
+                          </circle>
+                          <!-- Face - eyes -->
+                          <circle cx="90" cy="98" r="4" fill="#2563eb">
+                            <animate attributeName="r" values="4;4;0.5;4;4" dur="4s" repeatCount="indefinite"/>
+                          </circle>
+                          <circle cx="110" cy="98" r="4" fill="#2563eb">
+                            <animate attributeName="r" values="4;4;0.5;4;4" dur="4s" repeatCount="indefinite"/>
+                          </circle>
+                          <!-- Smile -->
+                          <path d="M90,110 Q100,118 110,110" stroke="#2563eb" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                          <!-- Stethoscope -->
+                          <path d="M85,130 Q80,150 90,158 Q100,164 110,158 Q120,150 115,130" stroke="#3b82f6" stroke-width="3" fill="none">
+                            <animate attributeName="stroke-dashoffset" values="0;40;0" dur="3s" repeatCount="indefinite"/>
+                          </path>
+                          <circle cx="100" cy="160" r="6" fill="#3b82f6">
+                            <animate attributeName="r" values="6;8;6" dur="1.5s" repeatCount="indefinite"/>
+                          </circle>
+                          <!-- Cross badge on coat -->
+                          <rect x="94" y="130" width="12" height="3" rx="1.5" fill="#ef4444"/>
+                          <rect x="98" y="126" width="3" height="11" rx="1.5" fill="#ef4444"/>
+                        </svg>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="doctor-info">
+                    <h4>{{ doc.name }}</h4>
+                    <span class="doc-speciality">{{ doc.speciality }}</span>
+                    <div class="doc-meta">
+                        <span><i class="fa-solid fa-calendar-days"></i> {{ doc.available }}</span>
+                        <span><i class="fa-solid fa-clock"></i> {{ doc.time_start }} – {{ doc.time_end }}</span>
+                    </div>
+                    <a href="/patient/book" class="doc-book-btn">Book Appointment</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-doctors">No doctors available at the moment. Please check back soon.</p>
+        {% endif %}
+    </div>
+</section>
+
+
+<!-- AI SYMPTOM CHECKER -->
+<section id="symptom-checker" class="section animate">
+    <div class="sc-wrapper">
+        <div class="sc-header">
+            <div class="sc-badge"><i class="fa-solid fa-robot"></i> AI Powered</div>
+            <h2>AI Symptom Checker</h2>
+            <p class="subtitle">Describe your symptoms and get instant AI-powered insights. Not a replacement for professional medical advice.</p>
+        </div>
+
+        <div class="sc-card">
+            <!-- Input Panel -->
+            <div class="sc-input-panel">
+                <div class="sc-row2">
+                    <div class="sc-field">
+                        <label><i class="fa-solid fa-venus-mars"></i> Gender</label>
+                        <select id="sc-gender" class="sc-select">
+                            <option value="">Prefer not to say</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="sc-field">
+                        <label><i class="fa-solid fa-calendar"></i> Age</label>
+                        <input type="number" id="sc-age" class="sc-input" placeholder="e.g. 28" min="1" max="120">
+                    </div>
+                </div>
+
+                <div class="sc-field">
+                    <label><i class="fa-solid fa-stethoscope"></i> Describe your symptoms</label>
+                    <textarea id="sc-symptoms" class="sc-textarea" placeholder="e.g. I have had a severe headache for 2 days, along with fever of 38°C and stiff neck..." rows="4"></textarea>
+                </div>
+
+                <!-- Quick symptom chips -->
+                <div class="sc-chips">
+                    <span class="sc-chip-label">Quick add:</span>
+                    <button class="sc-chip" onclick="addSymptom('Headache')">Headache</button>
+                    <button class="sc-chip" onclick="addSymptom('Fever')">Fever</button>
+                    <button class="sc-chip" onclick="addSymptom('Chest pain')">Chest pain</button>
+                    <button class="sc-chip" onclick="addSymptom('Cough')">Cough</button>
+                    <button class="sc-chip" onclick="addSymptom('Fatigue')">Fatigue</button>
+                    <button class="sc-chip" onclick="addSymptom('Nausea')">Nausea</button>
+                    <button class="sc-chip" onclick="addSymptom('Back pain')">Back pain</button>
+                    <button class="sc-chip" onclick="addSymptom('Dizziness')">Dizziness</button>
+                </div>
+
+                <button class="sc-submit" id="sc-btn" onclick="checkSymptoms()">
+                    <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    <span>Analyse Symptoms</span>
+                </button>
+            </div>
+
+            <!-- Result Panel -->
+            <div class="sc-result-panel" id="sc-result" style="display:none;">
+                <!-- Severity Banner -->
+                <div class="sc-severity" id="sc-severity-banner">
+                    <div class="sc-sev-icon" id="sc-sev-icon"></div>
+                    <div>
+                        <div class="sc-sev-label">Severity Level</div>
+                        <div class="sc-sev-value" id="sc-sev-value"></div>
+                    </div>
+                </div>
+
+                <!-- Urgency -->
+                <p class="sc-urgency" id="sc-urgency"></p>
+
+                <!-- Conditions -->
+                <div class="sc-block">
+                    <h5><i class="fa-solid fa-list-check"></i> Possible Conditions</h5>
+                    <div class="sc-conditions" id="sc-conditions"></div>
+                </div>
+
+                <!-- Advice -->
+                <div class="sc-block">
+                    <h5><i class="fa-solid fa-lightbulb"></i> Medical Advice</h5>
+                    <p class="sc-advice-text" id="sc-advice"></p>
+                </div>
+
+                <!-- Recommended Speciality -->
+                <div class="sc-block sc-speciality-block">
+                    <i class="fa-solid fa-user-doctor"></i>
+                    <div>
+                        <div class="sc-spec-label">Recommended Specialist</div>
+                        <div class="sc-spec-value" id="sc-speciality"></div>
+                    </div>
+                    <a href="/patient/book" class="sc-book-link">Book Now →</a>
+                </div>
+
+                <!-- Disclaimer -->
+                <p class="sc-disclaimer" id="sc-disclaimer"></p>
+
+                <button class="sc-reset" onclick="resetChecker()"><i class="fa-solid fa-rotate-left"></i> Check Again</button>
+            </div>
+
+            <!-- Loading state -->
+            <div class="sc-loading" id="sc-loading" style="display:none;">
+                <div class="sc-pulse-ring"></div>
+                <div class="sc-pulse-ring delay1"></div>
+                <div class="sc-pulse-ring delay2"></div>
+                <p>Analysing your symptoms<span class="sc-dots"></span></p>
+            </div>
+
+            <!-- Error state -->
+            <div class="sc-error" id="sc-error" style="display:none;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <p id="sc-error-msg"></p>
+                <button class="sc-reset" onclick="resetChecker()">Try Again</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="section animate">
+    <h2>Contact Us</h2>
+    {% if contact_success %}
+    <div style="background:#e6f4ea;border:1px solid #34a853;color:#1e7e34;padding:12px 18px;border-radius:10px;max-width:640px;margin:16px auto 0;text-align:center;font-weight:600;">
+        ✅ Your message has been sent! We'll get back to you soon.
+    </div>
+    {% elif contact_error %}
+    <div style="background:#fdecea;border:1px solid #e53935;color:#b71c1c;padding:12px 18px;border-radius:10px;max-width:640px;margin:16px auto 0;text-align:center;font-weight:600;">
+        ❌ {{ contact_error }}
+    </div>
+    {% endif %}
+    <form class="contact-form" method="POST" action="/contact">
+        <input type="hidden" name="csrf_token" value="">
+        <input type="text" name="name" placeholder="Your Name" required value="{{ contact_name or '' }}">
+        <input type="email" name="email" placeholder="Email Address" required value="{{ contact_email or '' }}">
+        <input type="tel" name="phone" placeholder="Mobile Number" value="{{ contact_phone or '' }}">
+        <textarea name="message" rows="4" placeholder="Your Message" required>{{ contact_message or '' }}</textarea>
+        <button class="btn" type="submit">Send Message</button>
+    </form>
+</section>
+
+{% endblock %}

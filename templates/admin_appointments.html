@@ -1,0 +1,43 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}All Appointments{% endblock %}
+{% block page_title %}All Appointments{% endblock %}
+
+{% block sidebar %}
+<li><a href="/admin/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/admin/doctors"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+<li><a href="/admin/patients"><i class="fa-solid fa-users"></i><span>Patients</span></a></li>
+<li><a href="/admin/appointments" class="active"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/admin/add-doctor"><i class="fa-solid fa-user-plus"></i><span>Add Doctor</span></a></li>
+<li><a href="/admin/change-password"><i class="fa-solid fa-key"></i><span>Change Password</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-calendar-check"></i> All Appointments ({{ appointments|length }})</h3>
+    </div>
+    {% if appointments %}
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Doctor</th><th>Speciality</th><th>Date</th><th>Time</th><th>Status</th><th>Delete</th></tr></thead>
+        <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a['pname'] }}</td>
+            <td>{{ a['dname']|dr }}</td>
+            <td>{{ a['speciality'] }}</td>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['time_slot'] }}</td>
+            <td><span class="badge badge-{{ a['status']|lower }}">{{ a['status'] }}</span></td>
+            <td>
+                <a href="/admin/delete-appointment/{{ a['id'] }}" class="btn-danger-sm"
+                   onclick="return confirm('Delete this appointment?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-calendar-xmark"></i><p>No appointments yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

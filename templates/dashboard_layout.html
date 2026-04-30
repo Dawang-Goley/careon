@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careon — {% block title %}Dashboard{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+<div class="dashboard-wrapper">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2 class="sidebar-logo">
+        <div class="sidebar-logo-icon">✚</div>
+        <span>Careon</span>
+      </h2>
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">
+        {% set _role = session.get('role','') %}
+        {% set _photo = session.get('photo','') %}
+        {% if _photo %}
+          {% if _role == 'patient' %}
+            <img src="{{ url_for('static', filename='images/patients/' + _photo) }}" alt="Avatar" class="sidebar-avatar-img">
+          {% elif _role == 'doctor' %}
+            <img src="{{ url_for('static', filename='images/doctors/' + _photo) }}" alt="Avatar" class="sidebar-avatar-img">
+          {% else %}
+            <i class="fa-solid fa-circle-user"></i>
+          {% endif %}
+        {% else %}
+          <i class="fa-solid fa-circle-user"></i>
+        {% endif %}
+      </div>
+      <div>
+        <p class="sidebar-name">{{ session.get('name','User') }}</p>
+        <p class="sidebar-role">{{ session.get('role','').capitalize() }}</p>
+      </div>
+    </div>
+
+    <ul class="sidebar-menu">
+      {% block sidebar %}{% endblock %}
+    </ul>
+
+    <a href="/logout" class="sidebar-logout">
+      <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
+    </a>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <button class="topbar-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <h3 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h3>
+      <div class="topbar-right">
+        <span class="topbar-name"><i class="fa-solid fa-circle-user"></i> {{ session.get('name','') }}</span>
+      </div>
+    </div>
+
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}{% for cat, msg in msgs %}
+    <div class="alert alert-{{ cat }}" style="margin:10px 28px 0;">{{ msg }}</div>
+    {% endfor %}{% endif %}
+    {% endwith %}
+
+    <div class="main-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+{% include 'chatbot_widget.html' %}
+<script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+<script>
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth < 769) sb.classList.toggle('open');
+  else sb.classList.toggle('collapsed');
+}
+function toggleEye(id, btn) {
+  const inp = document.getElementById(id);
+  const ic  = btn.querySelector('i');
+  if (!inp) return;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  ic.className = inp.type === 'password' ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+}
+// scroll reveal
+const obs = new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('show')));
+document.querySelectorAll('.animate').forEach(el=>obs.observe(el));
+// close sidebar on outside click (mobile)
+document.addEventListener('click', e => {
+  const sb = document.getElementById('sidebar');
+  if(window.innerWidth<769 && sb.classList.contains('open') && !sb.contains(e.target)){
+    const t = document.querySelector('.topbar-toggle');
+    if(t && !t.contains(e.target)) sb.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>

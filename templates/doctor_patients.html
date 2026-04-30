@@ -1,0 +1,39 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}My Patients{% endblock %}
+{% block page_title %}My Patients{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+<li><a href="/doctor/patients" class="active"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-users"></i> Patient List</h3>
+    </div>
+    {% if patients %}
+    <table class="data-table">
+        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th>Gender</th><th>Visits</th><th>Last Visit</th><th>Action</th></tr></thead>
+        <tbody>
+        {% for p in patients %}
+        <tr>
+            <td><strong>{{ p['name'] }}</strong></td>
+            <td>{{ p['email'] }}</td>
+            <td>{{ p['phone'] or '—' }}</td>
+            <td>{{ p['age'] or '—' }}</td>
+            <td>{{ p['gender'] or '—' }}</td>
+            <td>{{ p['visit_count'] }}</td>
+            <td>{{ p['last_visit'] }}</td>
+            <td><a href="/doctor/add-record/{{ p['id'] }}" class="btn-sm">+ Add Record</a></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-users-slash"></i><p>No patients yet.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careon — HMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="logo-box">
+    <img src="{{ url_for('static', filename='images/doctor-logo.jpg') }}" alt="Logo">
+    <span>Careon</span>
+  </div>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="#features">Services</a></li>
+    <li><a href="#about">About Us</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#symptom-checker">Symptom Checker</a></li>
+    <li><a href="#contact">Contact Us</a></li>
+    <li class="dropdown">
+      <a href="#">Logins ▾</a>
+      <div class="dropdown-menu">
+        <a href="/patient/login"><i class="fa-solid fa-user" style="color:var(--p1);width:16px;"></i> Patient</a>
+        <a href="/doctor/login"><i class="fa-solid fa-stethoscope" style="color:var(--ac);width:16px;"></i> Doctor</a>
+        <a href="/admin/login"><i class="fa-solid fa-shield-halved" style="color:var(--p2);width:16px;"></i> Admin</a>
+      </div>
+    </li>
+  </ul>
+  <a href="/patient/signup" class="btn-primary"><i class="fa-solid fa-calendar-plus"></i> Book Appointment</a>
+</header>
+
+{% block content %}{% endblock %}
+
+<footer class="footer">
+  <div>
+    <h4>Useful Links</h4>
+    <a href="/">Home</a>
+    <a href="#features">Services</a>
+    <a href="#about">About Us</a>
+    <a href="#contact">Contact Us</a>
+  </div>
+  <div>
+    <h4>Contact Us</h4>
+    <p>K.Narayana Pura, Kothnur, Bengaluru - 560077</p>
+    <p>Phone: 7029790774</p>
+    <p>Email: kristuclinic@gmail.com</p>
+    <p>Timing: 9 am to 8 pm</p>
+  </div>
+</footer>
+
+{% include 'chatbot_widget.html' %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+<script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+</body>
+</html>

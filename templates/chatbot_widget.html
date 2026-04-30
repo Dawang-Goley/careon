@@ -1,0 +1,127 @@
+<!-- HMS CHATBOT WIDGET -->
+<button id="chat-toggle-btn" onclick="toggleChat()" title="Chat with HMS Assistant">
+  <i class="fa-solid fa-comment-medical"></i>
+  <span class="chat-badge" id="chat-badge" style="display:none;">1</span>
+</button>
+
+<!-- EMERGENCY FLOATING BUTTON -->
+<button id="emrg-btn" onclick="openEmergencyModal()" title="Report Emergency">
+  <i class="fa-solid fa-truck-medical"></i>
+  <span>SOS</span>
+</button>
+
+<div id="chat-window" class="chat-window" style="display:none;">
+  <div class="chat-header">
+    <div class="chat-header-info">
+      <div class="chat-avatar">
+        <i class="fa-solid fa-heart-pulse"></i>
+      </div>
+      <div>
+        <strong>HMS Assistant</strong>
+        <span class="chat-status">Online</span>
+      </div>
+    </div>
+    <button onclick="toggleChat()" class="chat-close-btn">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div id="chat-messages" class="chat-messages">
+    <div class="chat-msg bot">
+      <div class="msg-bubble">
+        👋 Hello! I'm your <strong>HMS Assistant</strong>.<br>
+        I can help with appointments, doctor schedules, and hospital info.<br><br>
+        For a <strong>medical emergency</strong>, press the red 🚨 SOS button.
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-suggestions" id="chat-suggestions">
+    <button onclick="sendQuick('What are the hospital timings?')">🕐 Timings</button>
+    <button onclick="sendQuick('Show me doctor schedules')">👨‍⚕️ Doctors</button>
+    <button onclick="sendQuick('How do I book an appointment?')">📅 Book</button>
+    <button onclick="sendQuick('How do I contact the hospital?')">📞 Contact</button>
+  </div>
+
+  <div class="chat-input-area">
+    <input type="text" id="chat-input" placeholder="Type your message..."
+      onkeydown="if(event.key==='Enter') sendMessage()" autocomplete="off"/>
+    <button onclick="sendMessage()" id="chat-send-btn">
+      <i class="fa-solid fa-paper-plane"></i>
+    </button>
+  </div>
+</div>
+
+<!-- EMERGENCY MODAL -->
+<div id="emrg-modal-overlay" style="display:none;" onclick="if(event.target===this) closeEmergencyModal()">
+  <div id="emrg-modal">
+    <div id="emrg-modal-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <i class="fa-solid fa-triangle-exclamation" id="emrg-icon-pulse"></i>
+        <div>
+          <h3 style="margin:0;font-size:17px;">Emergency Alert</h3>
+          <p style="margin:0;font-size:12px;opacity:.85;">Our team will respond immediately</p>
+        </div>
+      </div>
+      <button onclick="closeEmergencyModal()" id="emrg-close-btn"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="emrg-modal-body">
+      <div id="emrg-form-area">
+        <div class="emrg-field">
+          <label>Your Name <span style="color:#e74c3c;">*</span></label>
+          <input type="text" id="emrg-name" placeholder="Full name" />
+        </div>
+        <div style="display:flex;gap:10px;">
+          <div class="emrg-field" style="flex:1;">
+            <label>Age</label>
+            <input type="number" id="emrg-age" placeholder="e.g. 34" min="1" max="120" />
+          </div>
+          <div class="emrg-field" style="flex:1;">
+            <label>Gender</label>
+            <select id="emrg-gender">
+              <option value="">-- Select --</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+        <div class="emrg-field">
+          <label>Phone Number</label>
+          <input type="text" id="emrg-phone" placeholder="So we can call you back" />
+        </div>
+        <div class="emrg-field">
+          <label>Your Address / Location</label>
+          <input type="text" id="emrg-address" placeholder="Street, area or landmark (helps us reach you faster)" />
+        </div>
+        <div class="emrg-field">
+          <label>Describe the Emergency <span style="color:#e74c3c;">*</span></label>
+          <textarea id="emrg-symptoms" placeholder="Describe symptoms or what happened…" rows="3"></textarea>
+        </div>
+        <div class="emrg-field">
+          <label>Severity</label>
+          <select id="emrg-severity">
+            <option value="Critical">🔴 Critical — Life Threatening</option>
+            <option value="Severe">🟠 Severe — Urgent Attention Needed</option>
+            <option value="Moderate">🟡 Moderate — Getting Worse Fast</option>
+          </select>
+        </div>
+        <div id="emrg-error" style="color:#e74c3c;font-size:13px;margin-top:6px;display:none;"></div>
+        <button id="emrg-submit-btn" onclick="submitEmergency()">
+          <i class="fa-solid fa-bell"></i> Send Emergency Alert
+        </button>
+        <p style="text-align:center;margin:10px 0 0;font-size:12px;color:#888;">
+          Or call directly: <strong>📞 7029790774</strong> &nbsp;|&nbsp; Ambulance: <strong>📞 108</strong>
+        </p>
+      </div>
+      <div id="emrg-success-area" style="display:none;text-align:center;padding:20px 0;">
+        <i class="fa-solid fa-check-circle" style="font-size:48px;color:#27ae60;margin-bottom:14px;display:block;"></i>
+        <h3 style="color:#27ae60;margin:0 0 8px;">Alert Sent!</h3>
+        <p style="color:#555;font-size:14px;">Our medical team has been notified and will prioritise your case immediately.</p>
+        <p style="color:#888;font-size:13px;margin-top:6px;">If no one contacts you within 2 minutes, please call <strong>7029790774</strong>.</p>
+        <button onclick="closeEmergencyModal()" style="margin-top:16px;background:#27ae60;color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:14px;cursor:pointer;">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

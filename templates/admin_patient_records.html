@@ -1,0 +1,79 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Records — {{ patient['name'] }}{% endblock %}
+{% block page_title %}Medical Records{% endblock %}
+
+{% block sidebar %}
+<li><a href="/admin/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/admin/doctors"><i class="fa-solid fa-user-doctor"></i><span>Doctors</span></a></li>
+<li><a href="/admin/patients" class="active"><i class="fa-solid fa-users"></i><span>Patients</span></a></li>
+<li><a href="/admin/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/admin/emergency"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+<li><a href="/admin/add-doctor"><i class="fa-solid fa-user-plus"></i><span>Add Doctor</span></a></li>
+<li><a href="/admin/change-password"><i class="fa-solid fa-key"></i><span>Change Password</span></a></li>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:18px;">
+  <a href="/admin/patients" style="color:#1a56a0;font-size:13px;text-decoration:none;">
+    <i class="fa-solid fa-arrow-left"></i> Back to Patients
+  </a>
+</div>
+
+<!-- Patient summary card -->
+<div style="background:#fff;border-radius:14px;padding:20px 24px;margin-bottom:22px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+  <div style="width:54px;height:54px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">
+    🧑‍⚕️
+  </div>
+  <div style="flex:1;">
+    <div style="font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:4px;">{{ patient['name'] }}</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#666;">
+      <span>📧 {{ patient['email'] }}</span>
+      {% if patient['phone'] %}<span>📞 {{ patient['phone'] }}</span>{% endif %}
+      {% if patient['age'] %}<span>🎂 {{ patient['age'] }} yrs</span>{% endif %}
+      {% if patient['gender'] %}<span>{{ patient['gender'] }}</span>{% endif %}
+    </div>
+  </div>
+  <div style="font-size:13px;color:#888;">{{ records|length }} record{% if records|length != 1 %}s{% endif %}</div>
+</div>
+
+<div class="section-card">
+  <div class="section-card-header">
+    <h3><i class="fa-solid fa-file-medical"></i> Medical Records — {{ patient['name'] }}</h3>
+  </div>
+
+  {% if records %}
+  <div class="records-list">
+    {% for r in records %}
+    <div class="record-card">
+      <div class="record-header">
+        <div>
+          <strong>{{ r['dname']|dr }}</strong> — {{ r['speciality'] }}
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="record-date">{{ r['visit_date'] }}</span>
+          <a href="/print/prescription/{{ r['id'] }}" target="_blank"
+             style="background:#1a56a0;color:#fff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+             <i class="fa-solid fa-print"></i> Print / Save PDF
+          </a>
+        </div>
+      </div>
+      <div class="record-body">
+        <p><strong>Diagnosis:</strong> {{ r['diagnosis'] }}</p>
+        {% if r['prescription'] %}
+        <p><strong>Prescription:</strong> {{ r['prescription'] }}</p>
+        {% endif %}
+        {% if r['notes'] %}
+        <p><strong>Notes:</strong> {{ r['notes'] }}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-solid fa-file-circle-xmark"></i>
+    <p>No medical records found for this patient.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

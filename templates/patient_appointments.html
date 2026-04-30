@@ -1,0 +1,161 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}My Appointments{% endblock %}
+{% block page_title %}My Appointments{% endblock %}
+
+{% block sidebar %}
+<li><a href="/patient/dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/patient/book"><i class="fa-solid fa-calendar-plus"></i><span>Book Appointment</span></a></li>
+<li><a href="/patient/appointments" class="active"><i class="fa-solid fa-calendar-check"></i><span>My Appointments</span></a></li>
+<li><a href="/patient/medical"><i class="fa-solid fa-notes-medical"></i><span>Medical Records</span></a></li>
+<li><a href="/patient/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+{% endblock %}
+
+{% block content %}
+<style>
+.appt-cards { display:flex; flex-direction:column; gap:16px; }
+.appt-card {
+  background:#fff; border-radius:16px;
+  box-shadow:0 2px 14px rgba(15,40,86,0.07);
+  border:1.5px solid #f1f5f9; overflow:hidden;
+  transition:box-shadow 0.2s;
+}
+.appt-card:hover { box-shadow:0 6px 24px rgba(15,40,86,0.12); }
+.appt-card-top {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px; gap:12px; flex-wrap:wrap;
+}
+.appt-doc-info { display:flex; align-items:center; gap:12px; }
+.appt-doc-avatar {
+  width:44px; height:44px; border-radius:12px;
+  background:linear-gradient(135deg,#1e40af,#0ea5e9);
+  display:flex; align-items:center; justify-content:center;
+  color:#fff; font-size:18px; font-weight:800; flex-shrink:0; overflow:hidden;
+}
+.appt-doc-avatar img { width:100%; height:100%; object-fit:cover; object-position:top center; border-radius:12px; }
+.appt-doc-name { font-size:15px; font-weight:700; color:#0f172a; margin:0 0 2px; }
+.appt-doc-spec { font-size:12px; color:#64748b; margin:0; }
+.appt-meta { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.appt-meta-item { display:flex; align-items:center; gap:6px; font-size:13px; color:#475569; font-weight:500; }
+.appt-meta-item i { color:#93c5fd; font-size:13px; }
+.badge { padding:4px 12px; border-radius:50px; font-size:11px; font-weight:700; letter-spacing:0.3px; }
+.badge-pending   { background:#fef3c7; color:#b45309; }
+.badge-confirmed { background:#dbeafe; color:#1e40af; }
+.badge-completed { background:#dcfce7; color:#15803d; }
+.badge-cancelled { background:#fee2e2; color:#b91c1c; }
+
+/* Green prescription bar */
+.appt-rx-bar {
+  border-top:1.5px solid #dcfce7;
+  background:linear-gradient(90deg,#f0fdf4,#fff);
+  padding:12px 20px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-wrap:wrap; gap:10px;
+}
+.appt-rx-left { display:flex; align-items:center; gap:10px; }
+.appt-rx-left i { color:#16a34a; font-size:20px; }
+.appt-rx-title { font-size:13px; font-weight:700; color:#15803d; margin:0 0 2px; }
+.appt-rx-sub   { font-size:12px; color:#64748b; margin:0; }
+.btn-rx {
+  display:inline-flex; align-items:center; gap:6px;
+  background:linear-gradient(135deg,#15803d,#16a34a);
+  color:#fff; border-radius:8px; padding:8px 18px;
+  font-size:12px; font-weight:700; text-decoration:none;
+  box-shadow:0 3px 10px rgba(21,128,61,0.25);
+  transition:transform 0.18s, box-shadow 0.18s; white-space:nowrap;
+}
+.btn-rx:hover { transform:translateY(-1px); box-shadow:0 5px 16px rgba(21,128,61,0.35); }
+
+/* Yellow pending bar */
+.appt-pending-bar {
+  border-top:1.5px solid #fef9c3; background:#fefce8;
+  padding:10px 20px; display:flex; align-items:center;
+  gap:8px; font-size:12px; color:#92400e; font-weight:500;
+}
+.appt-pending-bar i { color:#f59e0b; }
+
+.btn-danger-sm {
+  background:none; border:1.5px solid #fca5a5; color:#ef4444;
+  border-radius:8px; padding:5px 12px; font-size:12px;
+  font-weight:600; cursor:pointer; text-decoration:none;
+  transition:background 0.18s;
+}
+.btn-danger-sm:hover { background:#fef2f2; }
+</style>
+
+<div class="section-card">
+  <div class="section-card-header">
+    <h3><i class="fa-solid fa-calendar-check"></i> All Appointments</h3>
+    <a href="/patient/book" class="btn-sm">+ Book New</a>
+  </div>
+
+  {% if appointments %}
+  <div class="appt-cards">
+    {% for a in appointments %}
+    <div class="appt-card">
+
+      <div class="appt-card-top">
+        <div class="appt-doc-info">
+          <div class="appt-doc-avatar">
+            {% if a['dphoto'] %}
+              <img src="{{ url_for('static', filename='images/doctors/' + a['dphoto']) }}" alt="{{ a['dname'] }}">
+            {% else %}
+              {{ (a['dname'] or 'D')[0].upper() }}
+            {% endif %}
+          </div>
+          <div>
+            <p class="appt-doc-name">{{ a['dname']|dr }}</p>
+            <p class="appt-doc-spec">{{ a['speciality'] }}</p>
+          </div>
+        </div>
+
+        <div class="appt-meta">
+          <div class="appt-meta-item"><i class="fa-solid fa-calendar"></i> {{ a['date'] }}</div>
+          <div class="appt-meta-item"><i class="fa-solid fa-clock"></i> {{ a['time_slot'] }}</div>
+          {% if a['reason'] %}
+          <div class="appt-meta-item"><i class="fa-solid fa-comment-medical"></i> {{ a['reason'] }}</div>
+          {% endif %}
+          <span class="badge badge-{{ a['status']|lower }}">{{ a['status'] }}</span>
+          {% if a['status'] == 'Pending' %}
+          <a href="/patient/cancel/{{ a['id'] }}" class="btn-danger-sm"
+             onclick="return confirm('Cancel this appointment?')">Cancel</a>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if a['status'] == 'Completed' %}
+        {% if a['record_id'] %}
+        <div class="appt-rx-bar">
+          <div class="appt-rx-left">
+            <i class="fa-solid fa-file-prescription"></i>
+            <div>
+              <p class="appt-rx-title">Prescription Ready</p>
+              {% if a['diagnosis'] %}
+              <p class="appt-rx-sub">Diagnosis: {{ a['diagnosis'] }}</p>
+              {% endif %}
+            </div>
+          </div>
+          <a href="/print/prescription/{{ a['record_id'] }}" target="_blank" class="btn-rx">
+            <i class="fa-solid fa-file-arrow-down"></i> View &amp; Download
+          </a>
+        </div>
+        {% else %}
+        <div class="appt-pending-bar">
+          <i class="fa-solid fa-hourglass-half"></i>
+          Prescription not added yet — your doctor will update it soon.
+        </div>
+        {% endif %}
+      {% endif %}
+
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="empty-state">
+    <i class="fa-solid fa-calendar-xmark"></i>
+    <p>No appointments yet.</p>
+    <a href="/patient/book" class="btn-sm">Book Now</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

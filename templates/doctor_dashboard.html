@@ -1,0 +1,140 @@
+{% extends "dashboard_layout.html" %}
+{% block title %}Doctor Dashboard{% endblock %}
+{% block page_title %}Doctor Dashboard{% endblock %}
+
+{% block sidebar %}
+<li><a href="/doctor/dashboard" class="active"><i class="fa-solid fa-house"></i><span>Dashboard</span></a></li>
+<li><a href="/doctor/appointments"><i class="fa-solid fa-calendar-check"></i><span>Appointments</span></a></li>
+<li><a href="/doctor/patients"><i class="fa-solid fa-users"></i><span>My Patients</span></a></li>
+<li><a href="/doctor/emergency"><i class="fa-solid fa-triangle-exclamation"></i><span>Emergency</span></a></li>
+<li><a href="/doctor/profile"><i class="fa-solid fa-user-pen"></i><span>My Profile</span></a></li>
+{% endblock %}
+
+{% block content %}
+<style>
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
+.emrg-alert-banner{background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;border-radius:14px;padding:18px 24px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;box-shadow:0 6px 24px rgba(231,76,60,.35);}
+.emrg-alert-banner .icon{font-size:30px;animation:pulse 1.2s infinite;}
+.emrg-alert-left{display:flex;align-items:center;gap:16px;}
+.emrg-case-strip{background:#fff;border-radius:10px;padding:12px 16px;margin-top:14px;border-left:4px solid #e74c3c;}
+.emrg-case-strip h4{margin:0 0 6px;color:#c0392b;font-size:14px;}
+.emrg-case-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:#555;}
+.emrg-case-meta span{display:flex;align-items:center;gap:5px;}
+.btn-attend-sm{background:#27ae60;color:#fff;border:none;border-radius:7px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px;}
+.btn-attend-sm:hover{background:#1e8449;}
+</style>
+
+{% if my_emergencies %}
+<!-- ══ EMERGENCY ALERT BANNER ══════════════════════════════════════════════ -->
+<div class="emrg-alert-banner">
+  <div class="emrg-alert-left">
+    <i class="fa-solid fa-triangle-exclamation icon"></i>
+    <div>
+      <strong style="font-size:16px;">🚨 You have {{ my_emergencies|length }} active emergency case{% if my_emergencies|length != 1 %}s{% endif %}!</strong>
+      <p style="margin:3px 0 0;font-size:13px;opacity:.9;">Attend to these patients IMMEDIATELY — they are prioritised above all scheduled appointments.</p>
+    </div>
+  </div>
+  <a href="/doctor/emergency" style="background:#fff;color:#c0392b;border-radius:8px;padding:9px 20px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;">View Full Queue &rarr;</a>
+</div>
+
+{% for e in my_emergencies %}
+<div class="emrg-case-strip">
+  <h4><i class="fa-solid fa-user-injured"></i> {{ e['patient_name'] }} — <span style="color:#e74c3c;">{{ e['severity'] }}</span></h4>
+  <div class="emrg-case-meta">
+    {% if e['patient_phone'] %}<span><i class="fa-solid fa-phone"></i> {{ e['patient_phone'] }}</span>{% endif %}
+    {% if e['patient_address'] %}<span><i class="fa-solid fa-location-dot"></i> {{ e['patient_address'] }}</span>{% endif %}
+    <span><i class="fa-regular fa-clock"></i> Reported: {{ e['created_at'] }}</span>
+  </div>
+  <p style="margin:8px 0 6px;font-size:13px;color:#333;"><strong>Symptoms:</strong> {{ e['symptoms'] }}</p>
+  <form method="POST" action="/doctor/emergency/attend/{{ e['id'] }}" style="display:inline;">
+    <input type="hidden" name="notes" value="Attended via dashboard">
+    <button type="submit" class="btn-attend-sm" onclick="return confirm('Mark as attended?')">
+      <i class="fa-solid fa-check"></i> Mark Attended
+    </button>
+  </form>
+</div>
+{% endfor %}
+{% endif %}
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+
+<div class="welcome-banner">
+    <div>
+        <h2>Good day, {{ session.get('name','')|dr }}! 🩺</h2>
+        <p>Here's your schedule overview.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card blue">
+        <i class="fa-solid fa-calendar-check"></i>
+        <div><h3>{{ total }}</h3><p>Total Appointments</p></div>
+    </div>
+    <div class="stat-card green">
+        <i class="fa-solid fa-users"></i>
+        <div><h3>{{ total_patients }}</h3><p>Total Patients</p></div>
+    </div>
+    <div class="stat-card teal">
+        <i class="fa-solid fa-calendar-day"></i>
+        <div><h3>{{ today_appts|length }}</h3><p>Today's Appointments</p></div>
+    </div>
+    <div class="stat-card" style="background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div><h3>{{ my_emergencies|length }}</h3><p>Active Emergencies</p></div>
+    </div>
+</div>
+
+<!-- Today's Appointments -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-sun"></i> Today's Appointments</h3>
+    </div>
+    {% if today_appts %}
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Email</th><th>Phone</th><th>Time</th><th>Reason</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for a in today_appts %}
+        <tr>
+            <td><strong>{{ a['pname'] }}</strong></td>
+            <td>{{ a['pemail'] }}</td>
+            <td>{{ a['pphone'] or '—' }}</td>
+            <td>{{ a['time_slot'] }}</td>
+            <td>{{ a['reason'] or '—' }}</td>
+            <td>
+                <a href="/doctor/add-record/{{ a['patient_id'] }}" class="btn-sm">Add Record</a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-check-circle"></i>
+        <p>No appointments scheduled for today.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Upcoming -->
+<div class="section-card">
+    <div class="section-card-header">
+        <h3><i class="fa-solid fa-clock"></i> Upcoming Appointments</h3>
+        <a href="/doctor/appointments" class="btn-sm">View All</a>
+    </div>
+    {% if upcoming %}
+    <table class="data-table">
+        <thead><tr><th>Patient</th><th>Date</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for a in upcoming %}
+        <tr>
+            <td>{{ a['pname'] }}</td>
+            <td>{{ a['date'] }}</td>
+            <td>{{ a['time_slot'] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>No upcoming appointments.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

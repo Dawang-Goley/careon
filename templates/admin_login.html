@@ -1,0 +1,31 @@
+{% extends "auth_base.html" %}
+{% block content %}
+<div class="auth-card">
+  <div class="auth-logo">🔐</div>
+  <h2>Admin Login</h2>
+  <p class="auth-sub">Authorized personnel only</p>
+  {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+  <form method="POST">
+    <div class="form-group">
+      <label>Email</label>
+      <div class="input-icon">
+        <i class="fa-solid fa-envelope ico"></i>
+        <input type="email" name="email" placeholder="admin@gmail.com" required>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-icon">
+        <i class="fa-solid fa-lock ico"></i>
+        <input type="password" name="password" id="pw_admin" placeholder="Password" required>
+        <button type="button" class="eye-btn" onclick="toggleEye('pw_admin',this)" tabindex="-1">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      </div>
+    </div>
+    <button type="submit" class="btn-auth"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+  </form>
+  <p class="auth-footer"><a href="/"><i class="fa-solid fa-arrow-left"></i> Back to Home</a></p>
+</div>
+
+{% endblock %}
